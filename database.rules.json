@@ -1,0 +1,15 @@
+{
+  "rules": {
+    ".read": "true",
+    ".write": "true",
+    "products": {
+      ".indexOn": ["date", "supplierPhone"]
+    },
+    "customers": {
+      ".indexOn": ["phone"]
+    },
+    "sales": {
+      ".indexOn": ["date", "customerPhone"]
+    }
+  }
+}

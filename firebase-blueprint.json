@@ -1,0 +1,63 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "Stock items in the inventory",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "quantity": { "type": "number", "description": "Quantity in kg" },
+        "purchasePrice": { "type": "number" },
+        "supplierName": { "type": "string" },
+        "supplierPhone": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "memoUrl": { "type": "string" }
+      },
+      "required": ["name", "quantity", "purchasePrice", "date"]
+    },
+    "Sale": {
+      "title": "Sale",
+      "description": "Sales transactions",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string" },
+        "productName": { "type": "string" },
+        "quantity": { "type": "number" },
+        "unit": { "type": "string", "enum": ["kg", "gm"] },
+        "salePrice": { "type": "number" },
+        "customerName": { "type": "string" },
+        "customerPhone": { "type": "string" },
+        "customerLocation": { "type": "string" },
+        "type": { "type": "string", "enum": ["wholesale", "retail"] },
+        "date": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "quantity", "salePrice", "date"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Customer database",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "location": { "type": "string" },
+        "lastPurchaseDate": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "phone"]
+    }
+  },
+  "firestore": {
+    "products": {
+      "schema": "Product",
+      "description": "Collection of inventory products"
+    },
+    "sales": {
+      "schema": "Sale",
+      "description": "Collection of sales transactions"
+    },
+    "customers": {
+      "schema": "Customer",
+      "description": "Collection of customer records"
+    }
+  }
+}

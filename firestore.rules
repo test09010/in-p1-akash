@@ -1,0 +1,72 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny for safety
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+
+    // Validation Blueprints
+    function isValidProduct(data) {
+      return data.keys().hasAll(['name', 'quantity', 'purchasePrice', 'date']) &&
+             data.name is string && data.name.size() > 0 && data.name.size() <= 100 &&
+             data.quantity is number && data.quantity >= 0 &&
+             data.purchasePrice is number && data.purchasePrice >= 0;
+    }
+
+    function isValidSale(data) {
+      return data.keys().hasAll(['productId', 'productName', 'quantity', 'salePrice', 'date', 'customerName', 'customerPhone']) &&
+             data.productId is string && data.productId.size() <= 128 &&
+             data.productName is string && data.productName.size() <= 100 &&
+             data.quantity is number && data.quantity > 0 &&
+             data.salePrice is number && data.salePrice >= 0 &&
+             data.customerName is string && data.customerName.size() <= 100 &&
+             data.customerPhone is string && data.customerPhone.size() <= 20;
+    }
+
+    function isValidCustomer(data) {
+       return data.keys().hasAll(['name', 'phone']) &&
+              data.name is string && data.name.size() > 0 &&
+              data.phone is string && data.phone.size() > 0;
+    }
+
+    // Collection: Products
+    match /products/{productId} {
+      allow get: if isValidId(productId);
+      allow list: if true; 
+      allow create: if isValidProduct(incoming());
+      allow update: if isValidProduct(incoming()) && (
+        // Allow updating everything since app uses PIN for security
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'quantity', 'purchasePrice', 'unit', 'supplierName', 'supplierPhone'])
+      );
+      allow delete: if isValidId(productId);
+    }
+
+    // Collection: Sales
+    match /sales/{saleId} {
+      allow get: if isValidId(saleId);
+      allow list: if true;
+      allow create: if isValidSale(incoming());
+      allow delete: if isValidId(saleId);
+    }
+
+    // Collection: Customers
+    match /customers/{customerId} {
+      allow get: if isValidId(customerId);
+      allow list: if true;
+      allow create: if isValidCustomer(incoming());
+      allow update: if isValidCustomer(incoming());
+      allow delete: if isValidId(customerId);
+    }
+
+    // Collection: System connection test
+    match /system/connection {
+      allow get: if true;
+    }
+  }
+}
